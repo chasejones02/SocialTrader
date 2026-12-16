@@ -36,6 +36,8 @@ describe('signUp', () => {
   it('reports no confirmation needed when a session is returned', async () => {
     mock.auth.signUp.mockResolvedValue({ data: { session, user: { id: 'u1' } }, error: null });
     expect(await signUp(creds)).toEqual({ ok: true, data: { needsEmailConfirmation: false } });
+    // No redirect supplied: no browser URL is assumed (platform-agnostic).
+    expect(mock.auth.signUp).toHaveBeenCalledWith({ ...creds, options: undefined });
   });
 
   it('returns a friendly error on failure', async () => {

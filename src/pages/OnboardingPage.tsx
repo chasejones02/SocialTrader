@@ -1,12 +1,12 @@
 import { useNavigate } from 'react-router';
+import { CenteredShell } from '@/components/layout/CenteredShell';
 import { OnboardingForm } from '@/features/profile/OnboardingForm';
-import { PageShell } from './Layout';
 
 export function OnboardingPage() {
   const navigate = useNavigate();
   return (
-    <PageShell>
-      <OnboardingForm onSaved={() => navigate('/app', { replace: true })} />
-    </PageShell>
+    <CenteredShell width="lg">
+      <OnboardingForm onSaved={() => navigate('/discover', { replace: true })} />
+    </CenteredShell>
   );
 }

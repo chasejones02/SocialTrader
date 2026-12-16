@@ -1,6 +1,6 @@
 # AGENTS.md — rules for AI coding agents in this repo
 
-These are standing instructions. Read this file, [docs/PRD.md](docs/PRD.md), and [ROADMAP.md](ROADMAP.md) before starting any task. If this file conflicts with a one-off prompt, ask before deviating.
+These are standing instructions. Read this file, [docs/PRD.md](docs/PRD.md), and [ROADMAP.md](ROADMAP.md) before starting any task. For UI work also read [docs/DESIGN.md](docs/DESIGN.md). If this file conflicts with a one-off prompt, ask before deviating.
 
 ## 1. Tech stack (versions are pinned — do not upgrade without approval)
 
@@ -31,7 +31,9 @@ These are standing instructions. Read this file, [docs/PRD.md](docs/PRD.md), and
 | Lint | `npm run lint` |
 | Typecheck | `npm run typecheck` |
 | Production build | `npm run build` |
-| Local Supabase | `npm run db:start` / `npm run db:reset` (re-applies migrations) / `npm run db:stop` |
+| Apply migrations (hosted dev, D-010) | `npx supabase db push --remote` (dry run: add `--dry-run`) |
+| Read-only SQL check | `npx supabase db query --remote --read-only -o table "select …"` |
+| Local Supabase (needs Docker) | `npm run db:start` / `npm run db:reset` / `npm run db:stop` |
 
 ## 3. Architecture rules
 
@@ -46,7 +48,9 @@ src/
     types.ts        Row types (snake_case) + domain types (camelCase).
     *.tsx           Components / route guards; call api.ts, never Supabase directly.
     *.test.ts(x)    Co-located tests.
-  lib/            Cross-feature pure utilities (env, supabase client, location, result, validation).
+  components/ui/  Design-system primitives (Button, Field, ChipGroup, …). Use these; don't restyle raw elements.
+  components/layout/  AppShell, CenteredShell.
+  lib/            Cross-feature pure utilities (env, supabase client, location, result, validation, cx).
   test/           Test setup only.
 supabase/migrations/  Timestamped SQL. Schema, RLS, RPCs. Never edit an applied migration — add a new one.
 docs/             PRD, architecture, decision log.
@@ -59,7 +63,10 @@ docs/             PRD, architecture, decision log.
 5. **Location privacy is non-negotiable.** Never store, log, send, or render exact coordinates. Fuzz on the client with `fuzzCoordinates` (`src/lib/location.ts`) and again in Postgres (0.02° grid). Other users see only distance bands (`toDistanceBand`) or city label. Coordinates live only in `profile_locations` (owner-only RLS); discovery must go through a `security definer` RPC that returns bands, never points.
 6. **RLS on every new table**, enabled in the same migration that creates it, with explicit `grant`s. Default-deny; write policies for the minimum access needed.
 7. **No cross-feature imports of internals.** A feature may import another feature's exported hooks/guards/types (e.g. `useAuth`), not its `api.ts`.
-8. **Keep pages thin, components small.** If a component exceeds ~200 lines, split it.
+8. **Keep pages thin, components small.** If a component exceeds ~200 lines, split it. Component files export only components (helpers go in a sibling `.ts`, for Fast Refresh).
+9. **Design tokens only.** Use the token utilities from `src/index.css` (`bg-paper`, `text-ink-700`, `border-line`, `font-display`, `font-serif`, `font-mono`, `text-echo`). The palette is monochrome; `danger-*` is the only color and is for errors. No raw palette colors or hex values in components. See [docs/DESIGN.md](docs/DESIGN.md).
+10. **Data sources.** When a feature needs demo data, add a `source.ts` interface with `supabase` and `mock` implementations, pick via `resolveDataSource()`, keep mock data in one `mock-data.ts` with `mock-` ids, and show a visible demo banner. Never ship mock data as if it were real users.
+11. **SQL/TS mirrors.** Scoring (`discovery/scoring.ts` ↔ `discover_traders`), option values (`profile/constants.ts` ↔ CHECK constraints) and the location grid must change together, with tests.
 
 ## 4. Guardrails (hard rules)
 
@@ -72,16 +79,28 @@ docs/             PRD, architecture, decision log.
 - **No destructive git** (force-push, history rewrite, branch deletion) and no commits/pushes unless asked.
 - **Don't disable lint rules or TS checks** (`eslint-disable`, `@ts-ignore`, `any`) without a one-line justification comment.
 
-## 5. Definition of done for a feature
+## 5. Mobile compatibility (final product is a mobile app)
+
+The web app is the proving ground; the end product is **native iOS + Android (React Native / Expo)**. Build every feature so it can be ported, not rewritten:
+
+- **Keep logic platform-agnostic.** Everything in `features/*/api.ts`, `schemas.ts`, `constants.ts`, `types.ts`, `scoring.ts`, `source.ts` and `src/lib/*` must be plain TypeScript with no DOM, `window`, `document`, `localStorage` or CSS imports. Pass browser APIs in as parameters (see `requestBrowserLocation(geo)`). These files will be shared with the mobile app.
+- **UI stays thin.** Components render and call hooks/api. No business rules in JSX, so screens can be rebuilt in React Native against the same logic.
+- **Mobile-first layouts.** Design and test at 360–390px first. Touch targets ≥ 44px; no hover-only interactions; respect safe-area insets; bottom navigation on small screens.
+- **Backend is client-agnostic.** All rules live in Postgres (RLS + RPCs), never only in the web client, so a native client gets identical behaviour.
+- **Auth and storage.** Use Supabase Auth flows that work in native apps (email/OTP, OAuth with deep links). Don't build features that depend on cookies or browser-only storage.
+- **New dependencies:** prefer libraries that work in both React and React Native (Zod, supabase-js) or isolate web-only ones in UI components.
+
+## 6. Definition of done for a feature
 
 1. Acceptance criteria in [docs/PRD.md](docs/PRD.md) are met.
 2. Unit tests for success and error cases; `npm run check` green.
 3. Migrations include RLS + grants; RPCs validate `auth.uid()`.
 4. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) updated if models/interfaces/flows changed.
-5. [ROADMAP.md](ROADMAP.md) status updated and a changelog line added; new decisions logged in [docs/DECISIONS.md](docs/DECISIONS.md).
-6. Final message includes the exact command to verify the change.
+5. Works at 390px width and keeps logic in platform-agnostic files (section 5).
+6. [ROADMAP.md](ROADMAP.md) status updated and a changelog line added; new decisions logged in [docs/DECISIONS.md](docs/DECISIONS.md).
+7. Final message includes the exact command to verify the change.
 
-## 6. Conventions
+## 7. Conventions
 
 - Tests: co-located `*.test.ts(x)`. Mock Supabase with `vi.mock('@/lib/supabase', ...)` or mock a feature's `./api` module in component tests. Query the DOM by role/label, not class names.
 - Naming: components `PascalCase.tsx`, everything else `kebab-case.ts` or `camelCase.ts` matching the export; SQL `snake_case`; RPC params prefixed `p_`.

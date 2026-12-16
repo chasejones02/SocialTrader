@@ -14,14 +14,15 @@ export function toFriendlyAuthError(message: string): string {
   return FRIENDLY_ERRORS[message] ?? message;
 }
 
+/** `redirectTo` is supplied by the caller (web URL or native deep link) to keep this file platform-agnostic. */
 export async function signUp(
   { email, password }: Credentials,
-  redirectTo = `${window.location.origin}/onboarding`,
+  redirectTo?: string,
 ): Promise<Result<{ needsEmailConfirmation: boolean }>> {
   const { data, error } = await getSupabase().auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: redirectTo },
+    options: redirectTo ? { emailRedirectTo: redirectTo } : undefined,
   });
   if (error) return err(toFriendlyAuthError(error.message));
   return ok({ needsEmailConfirmation: data.session === null });

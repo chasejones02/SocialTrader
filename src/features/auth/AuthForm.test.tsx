@@ -52,6 +52,7 @@ describe('AuthForm', () => {
     const user = await fill('a@b.co', 'password123');
     await user.click(screen.getByRole('button', { name: 'Sign up' }));
     expect(await screen.findByRole('status')).toHaveTextContent(/confirm/);
+    expect(api.signUp).toHaveBeenCalledWith({ email: 'a@b.co', password: 'password123' }, `${window.location.origin}/onboarding`);
   });
 
   it('switches between modes', async () => {

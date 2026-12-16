@@ -17,6 +17,8 @@ This is the strategic "why and what". It changes slowly. Execution lives elsewhe
 
 ---
 
+> **Final vision: SocialTrader is a mobile app.** The web app is the fastest way to build and validate the product, but the end state is native iOS and Android apps (React Native / Expo, Phase 4). Every decision (design, data layer, features) must keep mobile compatibility in mind so the move to native is a port, not a rewrite. See D-017 and the mobile rules in [AGENTS.md](AGENTS.md#5-mobile-compatibility-final-product-is-a-mobile-app).
+
 ## 1. Vision & mission `[Hypothesis]`
 
 - **Vision:** no trader has to learn, struggle, or grow alone; every city has a trading community you can find in minutes.
@@ -72,7 +74,7 @@ Everything we build must strengthen this journey. If we consistently turn strang
 
 - **Short term (0–3 mo):** ship MVP; launch in 1–3 dense cities; prove people connect and chat.
 - **Medium term (3–12 mo):** local groups, accountability partners, events; ≥ 3 active cities; first revenue.
-- **Long term (1–3 yrs):** the default way traders find each other locally; native apps; sustainable revenue; established local communities with their own leaders.
+- **Long term (1–3 yrs):** the default way traders find each other locally, delivered primarily as **native iOS + Android apps**; sustainable revenue; established local communities with their own leaders.
 
 ## 8. MVP requirements & priorities `[Validated — D-009]`
 
@@ -130,7 +132,7 @@ Score 0–100, computed in SQL, mirrored in a pure TS function for tests:
 | Hosting | Vercel |
 | Analytics / errors | PostHog / Sentry |
 | Testing | Vitest (+ Playwright later) |
-| Future mobile | React Native / Expo |
+| Mobile app (final product, Phase 4) | React Native / Expo, sharing types, schemas, scoring and data access with the web app |
 
 Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Agent rules: [AGENTS.md](AGENTS.md).
 
@@ -186,7 +188,7 @@ Phases, exit criteria, and live status: [ROADMAP.md](ROADMAP.md).
 - **Phase 1 (0–3 mo):** MVP: auth, profiles, discovery, connections, messaging, safety, analytics.
 - **Phase 2 (3–6 mo):** maps, local groups, accountability partners, compatibility v2, events, referrals.
 - **Phase 3 (6–12 mo):** premium, virtual trading rooms, organizer tools, retention, expansion.
-- **Phase 4 (12–36 mo):** native apps, journal integrations, partnerships, established communities.
+- **Phase 4 (12–36 mo):** native iOS + Android apps (the final product), journal integrations, partnerships, established communities.
 
 ## 18. Brand name candidates `[Open — Q-006]`
 

@@ -18,3 +18,18 @@ export function parseEnv(raw: Record<string, unknown>): AppEnv {
   }
   return result.data;
 }
+
+export const DATA_SOURCES = ['mock', 'supabase'] as const;
+export type DataSource = (typeof DATA_SOURCES)[number];
+
+/**
+ * Which backend feeds not-yet-populated features (currently discovery).
+ * Optional VITE_DATA_SOURCE wins; otherwise dev builds use labelled mock data and
+ * production builds always use Supabase.
+ */
+export function resolveDataSource(raw: Record<string, unknown>, isDev: boolean): DataSource {
+  const value = raw.VITE_DATA_SOURCE;
+  if (value === undefined || value === '') return isDev ? 'mock' : 'supabase';
+  if (value === 'mock' || value === 'supabase') return value;
+  throw new Error(`Invalid VITE_DATA_SOURCE "${String(value)}". Use "mock" or "supabase".`);
+}

@@ -16,6 +16,8 @@ npm run dev                       # http://localhost:5173
 npm run check                     # lint + typecheck + tests
 ```
 
+Discovery uses labelled **mock traders** in `npm run dev` until real users exist. To use real data locally, add `VITE_DATA_SOURCE=supabase` to `.env.local`. Production builds always use Supabase.
+
 In the Supabase dashboard (Authentication → URL Configuration), set the Site URL to `http://localhost:5173` and add `http://localhost:5173/onboarding` as a redirect URL.
 
 A local Docker stack also works (`npm run db:start` / `npm run db:reset`) if Docker is installed.
@@ -26,5 +28,6 @@ A local Docker stack also works (`npm run db:start` / `npm run db:reset`) if Doc
 - [ROADMAP.md](ROADMAP.md): phases, status, rules for updating
 - [docs/PRD.md](docs/PRD.md): MVP flows, scope, out of scope
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): data models, interfaces, data flows
+- [docs/DESIGN.md](docs/DESIGN.md): design system
 - [docs/DECISIONS.md](docs/DECISIONS.md): decision log + open questions
 - [AGENTS.md](AGENTS.md): rules for AI coding agents
